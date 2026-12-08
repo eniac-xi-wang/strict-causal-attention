@@ -26,7 +26,7 @@ p { color: var(--body); }
 .masthead { border-bottom: 1px solid var(--rule); }
 .masthead-inner, nav, .footer-inner { display: flex; align-items: center; }
 .masthead-inner { justify-content: space-between; gap: 1rem; min-height: 3.6rem; }
-.wordmark { color: var(--ink); font: 600 1.12rem/1.2 var(--serif); }
+.wordmark { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); font: 600 1.12rem/1.2 var(--serif); }
 nav { gap: 1.8rem; }
 nav a, footer a { color: var(--muted); font-size: .92rem; }
 nav a, .wordmark, footer a { text-decoration: none; }
