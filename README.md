@@ -3,7 +3,7 @@
 <p align="center"><em>Does a token need to attend to itself?</em></p>
 
 <p align="center">
-  <a href="docs/index.html">Project page</a> ·
+  <a href="https://eniac-xi-wang.github.io/strict-causal-attention/">Project page</a> ·
   <a href="#results">Results</a> ·
   <a href="#training">Training</a> ·
   <a href="TRAINING.md">Training guide</a>
@@ -28,7 +28,7 @@ Across five GPT-2-style model sizes from **100M to 1.6B**, the strict model had 
 
 The gap narrowed over training. At 800M parameters, vanilla PPL exceeded strict PPL by **0.46** after 500M training tokens and by **0.024** after 15.77B tokens. Zero-shot accuracy showed mixed results. Averaged equally over six tasks and then across two seeds, the strict-minus-vanilla changes were **−0.30, +0.35, −0.53 and +0.35 percentage points** at 100M, 200M, 400M and 800M, respectively.
 
-The project page opens with an animated comparison of the two masks. It includes the original training curves, BOS attention maps and zero-shot results for the looped-attention experiment. The page works offline. [Open the project page](docs/index.html)
+The project page opens with an animated comparison of the two masks. It includes the original training curves, BOS attention maps and zero-shot results for the looped-attention experiment. The page works offline. [Open the project page](https://eniac-xi-wang.github.io/strict-causal-attention/)
 
 ## Training
 

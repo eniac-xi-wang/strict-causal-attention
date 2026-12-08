@@ -1,6 +1,6 @@
 # Training Strict Causal Attention
 
-The launcher uses `vanilla` for standard causal attention and `df` for strict causal attention. Vanilla can read the current position and earlier positions in the document. Strict can read only earlier positions. At the first position in each document segment, its attention output is zero, including the output projection bias. The paired runs use the same initial weights, training data order and token budget. [Mask comparison and experimental results](docs/index.html)
+The launcher uses `vanilla` for standard causal attention and `df` for strict causal attention. Vanilla can read the current position and earlier positions in the document. Strict can read only earlier positions. At the first position in each document segment, its attention output is zero, including the output projection bias. The paired runs use the same initial weights, training data order and token budget. [Mask comparison and experimental results](https://eniac-xi-wang.github.io/strict-causal-attention/)
 
 All four recipes use Megatron Core, fixed-length packs of 2,048 tokens and document-isolated FlashAttention. Each layer applies LayerNorm before projecting the inputs to Q, K and V. PyTorch applies RMSNorm separately to Q and K across the 64 channels of each head. It computes RMS statistics in FP32 and casts the result back to BF16 before applying the learned gain. Each layer has separate Q and K gain vectors shared across heads, initialized to one, with `eps=1e-6`.
 
