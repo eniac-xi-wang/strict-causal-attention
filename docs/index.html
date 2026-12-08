@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paired language-model experiments from 100M to 1.6B parameters measure what happens when a token can attend only to its history.">
+  <title>Strict Causal Attention</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="mask.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="#main">Strict Causal Attention</a>
+      <nav aria-label="Project navigation">
+        <a href="#results">Results</a>
+        <a href="#attention">Attention maps</a>
+        <a href="#training">Training</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section id="method" class="hero wrap" aria-labelledby="title">
+      <div class="hero-intro">
+        <h1 id="title">Strict Causal Attention</h1>
+        <p class="question">Does a token need to attend to itself?</p>
+        <p class="abstract">Standard causal attention lets a token read its own value. Removing the diagonal restricts each query to earlier tokens in the same document. The current token still reaches the next layer through the residual stream.</p>
+        <p class="abstract">We trained paired language models from 100M to 1.6B parameters on FineWeb-Edu. Across the reported pairs, removing the diagonal slightly lowered validation perplexity on both FineWeb-Edu and C4.</p>
+      </div>
+      <figure class="mask-figure" aria-labelledby="mask-caption">
+        <svg class="masks" viewBox="0 0 432 215" role="img" aria-labelledby="mask-title mask-description">
+          <title id="mask-title">Vanilla and strict causal attention masks</title>
+          <desc id="mask-description">Rows are queries and columns are keys. Both masks admit earlier keys. Only vanilla admits the key on the diagonal. The outline marks the active query.</desc>
+          <defs>
+            <g id="matrix-base">
+              <rect width="120" height="120" fill="white"/>
+              <path class="history-fill" d="M0 24H24V48H48V72H72V96H96V120H0Z"/>
+            </g>
+            <g id="matrix-grid" fill="none">
+              <path d="M0 0H120V120H0ZM24 0V120M48 0V120M72 0V120M96 0V120M0 24H120M0 48H120M0 72H120M0 96H120"/>
+            </g>
+            <g id="key-labels" class="axis-numbers" text-anchor="middle">
+              <text x="12" y="136">1</text><text x="36" y="136">2</text><text x="60" y="136">3</text><text x="84" y="136">4</text><text x="108" y="136">5</text>
+            </g>
+            <g id="query-labels" class="axis-numbers" text-anchor="end">
+              <text x="-10" y="16">1</text><text x="-10" y="40">2</text><text x="-10" y="64">3</text><text x="-10" y="88">4</text><text x="-10" y="112">5</text>
+            </g>
+          </defs>
+          <text x="113" y="24" class="matrix-title" text-anchor="middle">Vanilla</text>
+          <text x="317" y="24" class="matrix-title" text-anchor="middle">Strict</text>
+          <text x="113" y="42" class="formula" text-anchor="middle">j ≤ t</text>
+          <text x="317" y="42" class="formula" text-anchor="middle">j &lt; t</text>
+          <text class="axis" transform="translate(17 114) rotate(-90)" text-anchor="middle">Query position t</text>
+          <g transform="translate(53 55)">
+            <use href="#matrix-base"/>
+            <path class="self-fill" d="M0 0h24v24H0z M24 24h24v24H24z M48 48h24v24H48z M72 72h24v24H72z M96 96h24v24H96z"/>
+            <use href="#matrix-grid"/><use href="#key-labels"/><use href="#query-labels"/>
+            <g class="cursor" style="--row-y:48px">
+              <rect class="row-frame" width="120" height="24"/><rect class="visible-frame" id="vanilla-keys" width="72" height="24"/>
+            </g>
+          </g>
+          <g transform="translate(257 55)">
+            <use href="#matrix-base"/><use href="#matrix-grid"/><use href="#key-labels"/><use href="#query-labels"/>
+            <g class="cursor" style="--row-y:48px">
+              <rect class="row-frame" width="120" height="24"/><rect class="visible-frame" id="strict-keys" width="48" height="24"/>
+            </g>
+          </g>
+          <text x="113" y="210" class="axis" text-anchor="middle">Key position j</text>
+          <text x="317" y="210" class="axis" text-anchor="middle">Key position j</text>
+        </svg>
+        <div class="legend"><span><i class="past"></i>Earlier key</span><span><i class="self"></i>Current key</span><span><i></i>Masked</span></div>
+        <figcaption id="mask-caption"><strong>Query <span id="query-number">3</span>.</strong> <span id="mask-reading">Vanilla reads keys 1–3. Strict reads keys 1–2.</span></figcaption>
+        <button id="mask-motion" type="button" hidden>Pause animation</button>
+      </figure>
+    </section>
+
+    <section class="wrap section" id="results" aria-labelledby="ppl-heading">
+      <div id="experiments" class="table-section">
+        <div>
+          <h2 id="ppl-heading">Language modeling</h2>
+          <p>Across five model sizes, relative perplexity reductions reached about 0.83%. The gap narrowed over training. At 800M parameters, the FineWeb-Edu gap was 0.46 PPL after 500M tokens and 0.024 after 15.77B tokens.</p>
+        </div>
+        <table class="data-table">
+          <caption>1.6B model · validation perplexity ↓</caption>
+          <thead><tr><th scope="col">Corpus</th><th scope="col">Vanilla</th><th scope="col">Strict</th></tr></thead>
+          <tbody><tr><th scope="row">FineWeb-Edu</th><td>12.201</td><td><strong>12.180</strong></td></tr>
+            <tr><th scope="row">C4</th><td>20.236</td><td><strong>20.211</strong></td></tr></tbody>
+        </table>
+      </div>
+      <div class="figure-pair">
+        <figure id="scales-figure">
+          <a href="assets/validation-ppl.svg" aria-label="View full-size model scale comparison">
+            <img src="assets/validation-ppl.svg" width="670" height="315" alt="Positive relative perplexity reductions on FineWeb-Edu and C4 at five model sizes from 100M to 1.6B.">
+          </a>
+          <figcaption><strong>Across model sizes.</strong> Each point is a paired run. Reduction is 100 × (vanilla PPL − strict PPL) / vanilla PPL.</figcaption>
+        </figure>
+        <figure id="tokens-figure">
+          <a href="assets/multiscale-delta-ppl-loglog.svg" aria-label="View full-size training curves">
+            <img src="assets/multiscale-delta-ppl-loglog.svg" width="710" height="380" alt="The FineWeb-Edu perplexity gap narrows with training at all five model sizes. Both axes are logarithmic.">
+          </a>
+          <figcaption><strong>Over training.</strong> Points compare checkpoints at matching token counts, starting at 500M tokens. Both axes are logarithmic. The 1.6B series covers an intermediate run.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section table-section" aria-labelledby="downstream-heading">
+      <div class="narrative">
+        <h2 id="downstream-heading">Zero-shot accuracy</h2>
+        <p>Downstream scores moved in both directions. The comparison weights HellaSwag, PIQA, ARC-Easy, ARC-Challenge, WinoGrande and BoolQ equally and averages over two seeds.</p>
+      </div>
+      <table class="data-table">
+        <caption>Strict minus vanilla, percentage points</caption>
+        <thead><tr><th scope="col">Model size</th><th scope="col">Change in accuracy</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">100M</th><td>−0.30</td></tr>
+          <tr><th scope="row">200M</th><td>+0.35</td></tr>
+          <tr><th scope="row">400M</th><td>−0.53</td></tr>
+          <tr><th scope="row">800M</th><td>+0.35</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="wrap section" id="attention" aria-labelledby="bos-heading">
+      <div class="spread">
+        <div class="narrative">
+          <h2 id="bos-heading">Attention to BOS</h2>
+          <p>In early 100M checkpoints, strict attention assigned a larger share of its weight to the beginning-of-sequence (BOS) token at every query position from 1 through 31.</p>
+          <p>One possible explanation is that BOS acts as a gate. If the BOS value contributes little after the output projection, a head can reduce the contribution from other history tokens by assigning more weight to BOS.</p>
+        </div>
+        <figure class="map-figure">
+          <a href="assets/bos-attention-32.svg" aria-label="Open the full-size attention maps">
+            <img src="assets/bos-attention-32.svg" width="680" height="520" loading="lazy" alt="Strict attention gives BOS more weight than vanilla at positions 1 through 31. Two heatmaps show the corresponding query-by-key patterns.">
+          </a>
+          <figcaption>First 32 positions of the same 64 FineWeb-Edu documents, averaged over all 14 layers and 10 heads.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section table-section" aria-labelledby="looped-heading">
+      <div class="narrative">
+        <h2 id="looped-heading">Looped attention</h2>
+        <p>A separate experiment asked whether later queries could reuse the history written on the first pass. A 12-layer Transformer ran its middle four layers once or four times, with the same parameters on every pass. Each model saw 4B tokens from the deduplicated Pile.</p>
+
+        <table class="data-table">
+          <caption>Validation and zero-shot results</caption>
+          <thead><tr><th scope="col">Middle-layer passes</th><th scope="col">PPL ↓</th><th scope="col">Avg. accuracy ↑</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">One pass</th><td>10.68</td><td>42.59%</td></tr>
+            <tr><th scope="row">Four, shared KV history</th><td>10.50</td><td>43.74%</td></tr>
+            <tr><th scope="row">Four, per-pass KV history</th><td>10.34</td><td>44.31%</td></tr>
+          </tbody>
+        </table>
+        <p class="table-note">Shared history gained 1.16 percentage points over one pass. Per-pass history gained a further 0.57 points. The evaluation covers 26,447 questions across 11 datasets. The average weights tasks equally after combining the two ARC splits. For per-pass versus shared history, the paired 95% interval on the accuracy difference spans −0.24 to +1.38 percentage points.</p>
+      </div>
+      <div class="loop-results">
+        <table class="data-table breakdown">
+          <caption>Zero-shot accuracy by task (%)</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">One pass</th><th scope="col">Shared KV</th><th scope="col">Per-pass KV</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">COPA</th><td>63.00</td><td>67.00</td><td>68.00</td></tr>
+            <tr><th scope="row">HellaSwag</th><td>31.56</td><td>32.48</td><td>32.50</td></tr>
+            <tr><th scope="row">LAMBADA</th><td>32.60</td><td>34.60</td><td>34.91</td></tr>
+            <tr><th scope="row">OpenBookQA</th><td>28.40</td><td>28.00</td><td>29.00</td></tr>
+            <tr><th scope="row">PIQA</th><td>62.62</td><td>63.44</td><td>64.53</td></tr>
+            <tr><th scope="row">RACE</th><td>29.00</td><td>28.23</td><td>28.90</td></tr>
+            <tr><th scope="row">SciQ</th><td>61.00</td><td>62.90</td><td>65.10</td></tr>
+            <tr><th scope="row">ARC-Easy</th><td>38.80</td><td>38.80</td><td>39.52</td></tr>
+            <tr><th scope="row">ARC-Challenge</th><td>22.44</td><td>22.95</td><td>23.38</td></tr>
+            <tr><th scope="row">Social IQa</th><td>36.80</td><td>38.54</td><td>38.13</td></tr>
+            <tr><th scope="row">WinoGrande</th><td>50.28</td><td>51.38</td><td>50.59</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap section" id="training" aria-labelledby="training-heading">
+      <div class="spread">
+        <div class="narrative">
+          <h2 id="training-heading">Train a paired model</h2>
+          <p>The repository includes 200M, 400M, 800M and 1.6B recipes for the FineWeb-Edu comparison. Each model uses four GPUs, 2,048-token document-isolated attention, and the same initialization and data order as its partner.</p>
+        </div>
+        <div class="command">
+          <p>From the repository root, point <code>DF_DATA_ROOT</code> at the prepared document pools. With four visible GPUs this runs vanilla followed by strict.</p>
+          <pre><code>export CUDA_VISIBLE_DEVICES=0,1,2,3
+bash train.sh 200m</code></pre>
+          <p>For strict only, use <code>bash train.sh 200m df</code>. Add <code>--resume</code> to continue from a checkpoint.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><p>Figures and results from the research note <cite>Does a token need to attend to itself?</cite></p><a href="#main">Back to top</a></div></footer>
+</body>
+</html>

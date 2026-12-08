@@ -1,0 +1,88 @@
+{
+  "nominal_name": "400m",
+  "model": {
+    "vocab_size": 50257,
+    "context_length": 2048,
+    "n_layers": 17,
+    "hidden_size": 1280,
+    "n_heads": 20,
+    "intermediate_size": 5120,
+    "layer_norm_epsilon": 1e-05,
+    "init_std": 0.02,
+    "qk_norm_eps": 1e-06
+  },
+  "parameter_counts": {
+    "total": 401471616,
+    "token_embedding": 64328960,
+    "position_embedding": 2621440,
+    "excluding_token_and_position_embeddings": 334521216
+  },
+  "architecture": {
+    "family": "existing_diagonal_gpt_gpt2_style",
+    "position_encoding": "learned_absolute",
+    "normalization": "pre_LayerNorm",
+    "activation": "gelu_tanh",
+    "linear_bias": true,
+    "tied_input_output_embedding": true,
+    "attention_head_dim": 64,
+    "attention_heads_equal_kv_heads": true,
+    "dropout": 0.0,
+    "residual_projection_init_std": 0.0034299717028501765,
+    "attention_variants": [
+      "vanilla",
+      "diagonal_free"
+    ],
+    "df_first_query": "zero_attention_output_including_output_projection_bias",
+    "qk_normalization": "Per-head RMSNorm after the Q and K projections, before QK scoring. Separate learned channel gains shared across heads, initialized to one; FP32 RMS statistics."
+  },
+  "training": {
+    "target_tokens": 8029388800,
+    "tokens_per_parameter": 20,
+    "optimizer": "AdamW",
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.1,
+    "decay_rule": "parameters_with_ndim_at_least_2",
+    "gradient_clip_norm": 1.0,
+    "peak_lr": 0.0003,
+    "min_lr": 2.5e-05,
+    "schedule": "linear_warmup_then_cosine_in_global_supervised_target_tokens",
+    "warmup_tokens": 160587776,
+    "global_sequences_per_update": 128,
+    "targets_per_full_sequence": 2048,
+    "global_target_tokens_per_full_update": 262144,
+    "expected_updates_including_partial_final": 30630,
+    "input_sequence_length": 2048,
+    "stored_row_length": 2049,
+    "world_size_per_run": 4,
+    "microbatch_sequences_per_gpu_default": 16,
+    "gradient_accumulation_steps_default": 2,
+    "precision": {
+      "matrix_compute": "BF16_autocast",
+      "master_parameters_and_Adam_moments": "FP32",
+      "ce_softmax_and_gradient_accumulation": "FP32",
+      "tf32": false,
+      "loss_scaler": false
+    },
+    "activation_checkpointing_default": false,
+    "compile_default": false,
+    "loss": "global_sum_next_token_CE_divided_by_global_valid_target_count",
+    "final_update": "mask_to_exact_target_budget; all_ranks_participate",
+    "automatic_repetition_of_training_pool": false,
+    "fixed_checkpoint_target_tokens": [
+      802938880,
+      2007347200,
+      4014694400,
+      6022041600,
+      8029388800
+    ],
+    "dev_evaluation_every_targets": 500000000,
+    "resume_checkpoint_every_updates": 1000,
+    "log_every_updates": 1,
+    "init_seed": 20261122,
+    "data_order_seed": 20261121
+  }
+}

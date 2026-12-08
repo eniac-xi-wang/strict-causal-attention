@@ -1,0 +1,12 @@
+/.venv
+.bootstrap.lock
+runs/
+__pycache__/
+*.py[cod]
+data/*
+!data/README.md
+.DS_Store
+.env
+.env.*
+*.log
+*.pt

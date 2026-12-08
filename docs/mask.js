@@ -1,0 +1,49 @@
+// The initial diagram is complete in HTML and remains readable without JavaScript.
+(() => {
+  "use strict";
+  const figure = document.querySelector(".mask-figure");
+  const cursors = figure.querySelectorAll(".cursor");
+  const vanilla = document.getElementById("vanilla-keys");
+  const strict = document.getElementById("strict-keys");
+  const number = document.getElementById("query-number");
+  const reading = document.getElementById("mask-reading");
+  const toggle = document.getElementById("mask-motion");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let row = Number(number.textContent);
+  let playing = !motion.matches;
+  let visible = true;
+  let timer;
+
+  function keys(count) {
+    if (count === 0) return "no keys";
+    if (count === 1) return "key 1";
+    return "keys 1–" + count;
+  }
+
+  function advance() {
+    row = row % 5 + 1;
+    for (const cursor of cursors) cursor.style.setProperty("--row-y", (row - 1) * 24 + "px");
+    vanilla.setAttribute("width", row * 24);
+    strict.setAttribute("width", (row - 1) * 24);
+    number.textContent = row;
+    reading.textContent = "Vanilla reads " + keys(row) + ". Strict reads " + keys(row - 1) + ".";
+  }
+
+  function schedule() {
+    clearInterval(timer);
+    toggle.textContent = playing ? "Pause animation" : "Play animation";
+    if (playing && visible && !document.hidden) timer = setInterval(advance, 2300);
+  }
+
+  toggle.addEventListener("click", () => { playing = !playing; schedule(); });
+  motion.addEventListener("change", () => { playing = !motion.matches; schedule(); });
+  document.addEventListener("visibilitychange", schedule);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(figure);
+  }
+  toggle.hidden = false;
+  schedule();
+})();
