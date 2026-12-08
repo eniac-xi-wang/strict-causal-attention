@@ -7,10 +7,8 @@
   const strict = document.getElementById("strict-keys");
   const number = document.getElementById("query-number");
   const reading = document.getElementById("mask-reading");
-  const toggle = document.getElementById("mask-motion");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let row = Number(number.textContent);
-  let playing = !motion.matches;
   let visible = true;
   let timer;
 
@@ -32,12 +30,10 @@
 
   function schedule() {
     clearInterval(timer);
-    toggle.textContent = playing ? "Pause animation" : "Play animation";
-    if (playing && visible && !document.hidden) timer = setInterval(advance, 1800);
+    if (!motion.matches && visible && !document.hidden) timer = setInterval(advance, 1800);
   }
 
-  toggle.addEventListener("click", () => { playing = !playing; schedule(); });
-  motion.addEventListener("change", () => { playing = !motion.matches; schedule(); });
+  motion.addEventListener("change", schedule);
   document.addEventListener("visibilitychange", schedule);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
@@ -45,6 +41,5 @@
       schedule();
     }).observe(figure);
   }
-  toggle.hidden = false;
   schedule();
 })();

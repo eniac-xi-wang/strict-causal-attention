@@ -5,6 +5,7 @@
   --muted: #53616c;
   --blue: #36546a;
   --past: #cad8e2;
+  --current-key: #c27672;
   --rule: #cbd2d7;
   --serif: "STIX Two Text", "Times New Roman", Times, serif;
   --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -43,7 +44,7 @@ h1 { font-size: clamp(3rem, 5.2vw, 4.8rem); line-height: .98; letter-spacing: -.
 .formula { font: italic 15px var(--serif); }
 .axis, .axis-numbers { font: 12px var(--sans); }
 .history-fill { fill: var(--past); }
-.self-fill { fill: var(--blue); }
+.self-fill { fill: var(--current-key); }
 #matrix-grid { stroke: #aebbc4; stroke-width: .7; }
 .cursor { transform: translateY(var(--row-y)); transition: transform var(--mask-step); }
 .row-frame { fill: none; stroke: #73838d; stroke-dasharray: 2.4 2.4; }
@@ -57,11 +58,9 @@ h1 { font-size: clamp(3rem, 5.2vw, 4.8rem); line-height: .98; letter-spacing: -.
 .legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .legend i { width: .72rem; height: .72rem; border: 1px solid #87959f; background: #fff; }
 .legend .past { background: var(--past); }
-.legend .self { background: var(--blue); }
+.legend .self { background: var(--current-key); }
 figcaption, .table-note { font-size: .92rem; color: var(--muted); line-height: 1.5; }
 figcaption strong { color: var(--ink); font-weight: 610; }
-#mask-motion { font: .85rem var(--sans); color: var(--blue); background: white; border: 1px solid var(--rule); border-radius: .2rem; padding: .32rem .66rem; margin-top: .65rem; cursor: pointer; }
-#mask-motion:hover { border-color: var(--blue); }
 .section { border-top: 1px solid var(--rule); padding-block: clamp(2.3rem,4vw,3.8rem); }
 .spread { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.12fr); align-items: start; gap: clamp(2rem,5vw,4.5rem); }
 .table-section h2, .table-section p { max-width: 46rem; margin-inline: auto; }
@@ -104,7 +103,7 @@ footer a { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce), print { .cursor, .visible-frame { transition: none; } }
 @media print {
-  .masthead, #mask-motion, footer a, .skip { display: none; }
+  .masthead, footer a, .skip { display: none; }
   .wrap { width: 100%; }
   .hero, .section { padding-block: 1.4rem; }
   figure, table { break-inside: avoid; }
