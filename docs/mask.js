@@ -10,6 +10,7 @@
   const toggle = document.getElementById("mask-motion");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let row = Number(number.textContent);
+  let direction = 1;
   let playing = !motion.matches;
   let visible = true;
   let timer;
@@ -21,10 +22,12 @@
   }
 
   function advance() {
-    row = row % 5 + 1;
+    if (row === 5) direction = -1;
+    if (row === 1) direction = 1;
+    row += direction;
     for (const cursor of cursors) cursor.style.setProperty("--row-y", (row - 1) * 24 + "px");
-    vanilla.setAttribute("width", row * 24);
-    strict.setAttribute("width", (row - 1) * 24);
+    vanilla.style.width = row * 24 + "px";
+    strict.style.width = (row - 1) * 24 + "px";
     number.textContent = row;
     reading.textContent = "Vanilla reads " + keys(row) + ". Strict reads " + keys(row - 1) + ".";
   }
@@ -32,7 +35,7 @@
   function schedule() {
     clearInterval(timer);
     toggle.textContent = playing ? "Pause animation" : "Play animation";
-    if (playing && visible && !document.hidden) timer = setInterval(advance, 2300);
+    if (playing && visible && !document.hidden) timer = setInterval(advance, 1800);
   }
 
   toggle.addEventListener("click", () => { playing = !playing; schedule(); });
