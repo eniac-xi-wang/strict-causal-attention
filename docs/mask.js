@@ -10,7 +10,6 @@
   const toggle = document.getElementById("mask-motion");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let row = Number(number.textContent);
-  let direction = 1;
   let playing = !motion.matches;
   let visible = true;
   let timer;
@@ -22,9 +21,8 @@
   }
 
   function advance() {
-    if (row === 5) direction = -1;
-    if (row === 1) direction = 1;
-    row += direction;
+    row = row % 5 + 1;
+    figure.classList.toggle("mask-restart", row === 1);
     for (const cursor of cursors) cursor.style.setProperty("--row-y", (row - 1) * 24 + "px");
     vanilla.style.width = row * 24 + "px";
     strict.style.width = (row - 1) * 24 + "px";

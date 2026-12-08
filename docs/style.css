@@ -48,6 +48,11 @@ h1 { font-size: clamp(3rem, 5.2vw, 4.8rem); line-height: .98; letter-spacing: -.
 .cursor { transform: translateY(var(--row-y)); transition: transform var(--mask-step); }
 .row-frame { fill: none; stroke: #73838d; stroke-dasharray: 2.4 2.4; }
 .visible-frame { fill: none; stroke: #192e3e; stroke-width: 1.8; transition: width var(--mask-step); }
+.mask-restart .cursor, .mask-restart .visible-frame { transition: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mask-restart .cursor { animation: mask-appear .3s ease-out; }
+}
+@keyframes mask-appear { from { opacity: 0; } to { opacity: 1; } }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem 1rem; margin: .65rem 0 .55rem; font-size: .85rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .legend i { width: .72rem; height: .72rem; border: 1px solid #87959f; background: #fff; }
